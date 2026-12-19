@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# token pipeline cuma boleh membaca isi repo
+permissions:
+  contents: read
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Ambil kode repo
+        uses: actions/checkout@v7
+
+      - name: Pasang Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Jalankan lint + unit test lewat ci.sh
+        run: ./ci.sh lint test
+
+  build-smoke:
+    needs: lint-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Ambil kode repo
+        uses: actions/checkout@v7
+
+      - name: Build image + smoke test lewat ci.sh
+        run: ./ci.sh build smoke
