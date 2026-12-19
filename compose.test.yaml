@@ -1,0 +1,16 @@
+# compose.test.yaml - Redis sekali pakai untuk integration test (dihapus setelah test)
+name: sentra-test
+
+services:
+  redis:
+    image: redis:7-alpine
+    # tanpa RDB/AOF: data uji cukup di memori, tidak perlu disimpan ke disk
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      # hanya loopback; Redis ini tanpa password, jangan dibuka ke jaringan
+      - "127.0.0.1:${PORT_REDIS:-16379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
