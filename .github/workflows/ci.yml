@@ -3,12 +3,23 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
+    # perubahan dokumentasi saja tidak perlu menjalankan pipeline
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  # tombol "Run workflow" di tab Actions
+  workflow_dispatch:
 
 # token pipeline cuma boleh membaca isi repo
 permissions:
   contents: read
+
+# satu ref = satu run aktif; push baru membatalkan run lama di ref yang sama
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint-test:
