@@ -10,3 +10,11 @@ htmlcov/
 .coverage
 coverage.xml
 laporan-integrasi.xml
+
+# IaC: state, lock runtime, dan cache provider tidak di-commit
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/.terraform.tfstate.lock.info
+# hasil generate yang memuat password
+deploy/
