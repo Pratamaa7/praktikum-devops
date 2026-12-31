@@ -18,3 +18,7 @@ infra/*.tfstate.*
 infra/.terraform.tfstate.lock.info
 # hasil generate yang memuat password
 deploy/
+# kunci SSH dan known_hosts yang dibuat OpenTofu/Ansible
+.secrets/
+# inventory dibuat ulang oleh OpenTofu
+ansible/inventory.ini

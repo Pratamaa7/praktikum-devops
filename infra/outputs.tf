@@ -1,10 +1,10 @@
-output "file_konfigurasi" {
-  description = "File konfigurasi aplikasi yang dikelola"
-  value       = { for k, f in local_file.app_env : k => f.filename }
+output "app_url" {
+  description = "Alamat aplikasi per environment"
+  value       = { for k, v in var.environments : k => "http://127.0.0.1:${v.app_port}" }
 }
 
-output "redis_password" {
-  description = "Password Redis per environment"
-  value       = { for k, p in random_password.redis : k => p.result }
-  sensitive   = true
+output "ssh" {
+  description = "Perintah SSH ke server aplikasi (dijalankan dari akar repository)"
+  value = { for k, v in var.environments :
+  k => "ssh -i .secrets/deploy_ed25519 -p ${v.ssh_port} deploy@127.0.0.1" }
 }
