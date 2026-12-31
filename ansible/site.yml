@@ -1,0 +1,75 @@
+---
+- name: Mengonfigurasi server aplikasi Sentra
+  hosts: sentra
+  become: true
+  gather_facts: false
+  vars:
+    app_dir: /opt/sentra
+    build_id: "m13-{{ sentra_env }}"
+
+  pre_tasks:
+    - name: Server dapat dihubungi melalui SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 60
+
+  tasks:
+    - name: Pengguna layanan sentra tersedia
+      ansible.builtin.user:
+        name: sentra
+        system: true
+        shell: /usr/sbin/nologin
+        create_home: false
+
+    - name: Direktori aplikasi tersedia
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Kode aplikasi dan daftar dependensi tersalin
+      ansible.builtin.copy:
+        src: "../{{ item }}"
+        dest: "{{ app_dir }}/{{ item | basename }}"
+        mode: "0644"
+      loop:
+        - src/app.py
+        - requirements.txt
+      notify: Restart sentra
+
+    - name: Dependensi terpasang di virtualenv
+      ansible.builtin.pip:
+        requirements: "{{ app_dir }}/requirements.txt"
+        virtualenv: "{{ app_dir }}/venv"
+        virtualenv_command: python3 -m venv
+      notify: Restart sentra
+
+    - name: Gunicorn terpasang di virtualenv
+      ansible.builtin.pip:
+        name: gunicorn==27.0.1
+        virtualenv: "{{ app_dir }}/venv"
+
+    - name: Program sentra terdaftar di supervisor
+      ansible.builtin.template:
+        src: sentra.conf.j2
+        dest: /etc/supervisor/conf.d/sentra.conf
+        mode: "0644"
+      notify: Muat ulang supervisor
+
+  handlers:
+    # Urutan eksekusi handler mengikuti urutan di bagian ini
+    - name: Muat ulang supervisor
+      ansible.builtin.command: supervisorctl update
+      changed_when: true
+
+    - name: Restart sentra
+      ansible.builtin.command: supervisorctl restart sentra
+      changed_when: true
+
+  post_tasks:
+    - name: Layanan menjawab /health
+      ansible.builtin.uri:
+        url: http://127.0.0.1:5000/health
+      register: health
+      retries: 10
+      delay: 1
+      until: health.status == 200

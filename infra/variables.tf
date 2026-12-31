@@ -1,17 +1,17 @@
-variable "image_tag" {
-  description = "Tag image Sentra yang dideploy"
-  type        = string
-  default     = "1.0.0"
-}
-
 variable "environments" {
-  description = "Environment beserta port aplikasi dan nomor database Redis"
+  description = "Environment yang disediakan beserta port yang dipublikasikan ke host"
   type = map(object({
-    port     = number
-    redis_db = number
+    app_port = number
+    ssh_port = number
   }))
   default = {
-    staging    = { port = 8081, redis_db = 1 }
-    production = { port = 8080, redis_db = 0 }
+    staging    = { app_port = 8081, ssh_port = 2201 }
+    production = { app_port = 8080, ssh_port = 2202 }
   }
+}
+
+variable "redis_image" {
+  description = "Image Redis dari Docker Hub"
+  type        = string
+  default     = "redis:7-alpine"
 }

@@ -1,0 +1,10 @@
+; Dikelola oleh Ansible (ansible/templates/sentra.conf.j2). Jangan diubah manual.
+[program:sentra]
+command={{ app_dir }}/venv/bin/gunicorn --bind 0.0.0.0:5000 --workers 2 --no-control-socket app:app
+directory={{ app_dir }}
+user=sentra
+environment=REDIS_HOST="redis",REDIS_PORT="6379",REDIS_DB="0",BUILD_ID="{{ build_id }}"
+autostart=true
+autorestart=true
+redirect_stderr=true
+stdout_logfile=/var/log/sentra.log
